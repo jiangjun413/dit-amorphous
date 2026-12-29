@@ -1,21 +1,44 @@
 # Data deposit — diffusion-generated amorphous oxides
 
+**Version 1.2** accompanies the second revision of the manuscript. It corrects three
+errors of v1.1 (see *Corrections to v1.1*) and adds the data of the new tests.
+
 This repository holds the **primary result artefacts** behind the manuscript:
 the trained model checkpoints, the generated configurations, the reference and
 calibration energies, the structural-verification output, and the training-loss
-curves. Every file is a result. The analysis and generation code that produced
-them is not part of this deposit.
+curves. The generation code is in `dit2/`; the training code is not part of this
+deposit.
 
 Artefacts are identified below by the manuscript's float and section *labels*
 rather than by number, because numbering shifts between revisions.
 
+## Corrections to v1.1
+
+- **Generator checkpoint.** v1.1 described `production_generator_g2_min1_full_ema.pt`
+  as the generator behind every reported configuration. It is a later checkpoint of
+  the same training run, not the one used for the search, the a-GeO₂ cells or the
+  validity scan. The checkpoint that made those is now deposited as `production_generator_g2_min1_final_ema.pt`; the other file is kept
+  under the name `later_checkpoint_g2_min1_full_ema.pt`. The multilayers and the
+  doping series came from a third, earlier model, now also deposited.
+- **Calibration energies.** The v1.1 file `conditioning_calibration_scan6.csv` was
+  described as DFT. Its energies are a MACE pre-screen. The DFT single points that
+  the manuscript uses are now in `energies/geo2_calibration_dft.csv`; the old file is
+  kept as `energies/calibration_mace_prescreen_scan6.csv`. The manuscript used the
+  DFT values, so none of its numbers change.
+- **Amorphous GeO₂ reference.** The v1.1 table `energies/ENERGY_REFERENCES.md` listed a
+  heated α-quartz frame (−6.4141 eV/atom) as the lowest amorphous GeO₂. It is a crystal;
+  the correct value is −6.3633 eV/atom.
+
 ## `checkpoints/`
 
-| file | role | parameters | unpickles with |
+| file | role | parameters | loads with |
 |---|---|---|---|
-| `production_generator_g2_min1_full_ema.pt` | the generator behind every configuration in `sec:rdf`, `sec:assistedopt`, `sec:versatility` | 595,376 | `dit2/`, **included here** |
+| `production_generator_g2_min1_final_ema.pt` | the production generator: search (`sec:explore`), a-GeO₂ cells and size series (`sec:genverify`), validity and conditioning of eight systems | 595,376 | `dit2/` |
+| `early_model_graphite_9_sigmaloss_ema.pt` | the early model (1,652 training configurations): multilayers and (Ti,Ge)O₂ doping series of `sec:versatility` | 593,392 | `dit2.legacy.load_legacy` |
 | `sparse_corpus_g6_lite_840k_ema.pt` | the 1,781-configuration data-requirement test (`tab:liteverify`) | 606,584 | `dit6` |
+| `best_geo2_calibration_g6_edm_ema.pt` | the best a-GeO₂ calibration (`fig:geo2calib`a) | 606,584 | `dit6` |
 | `checkpoint_run_4040k_ema.pt` | final checkpoint of the single run followed in `tab:checkpoints` | 625,669 | `dit6` |
+| `later_checkpoint_g2_min1_full_ema.pt` | later checkpoint of the production run; not used for reported structures | 595,376 | `dit2/` |
 
 Frozen EMA weights; they load on CPU without CUDA. Parameter counts are
 measured from the files, not declared: they differ because the species
@@ -28,11 +51,11 @@ generator that package is `dit2/`, deposited here, so it loads directly:
 
 ```python
 import sys, torch; sys.path.insert(0, ".")
-model = torch.load("checkpoints/production_generator_g2_min1_full_ema.pt",
+model = torch.load("checkpoints/production_generator_g2_min1_final_ema.pt",
                    map_location="cpu", weights_only=False)
 ```
 
-The other two were written by `dit6`, a sibling package that is not deposited,
+The three `dit6` files were written by a sibling package that is not deposited,
 and `torch.load` on them raises `ModuleNotFoundError: No module named 'dit6'`.
 They are deposited so the weights behind those results are archived and
 checkable against `MANIFEST.tsv`; request that loader from the corresponding
@@ -40,30 +63,55 @@ author.
 
 ## `structures/`
 
-VASP POSCAR format, all as generated (not relaxed) except the record.
+VASP POSCAR format, as generated (not relaxed) unless stated; the `.extxyz` files hold
+several cells with name and energies (eV/atom) in each header.
 
 | file | role |
 |---|---|
-| `record_a-ZrTaO_Ta40Zr40O180_CONTCAR.vasp` | the record amorphous structure of `sec:explore`, −9.57126 eV/atom, DFT-relaxed at fixed cell, ρ = 6.500 g cm⁻³ |
+| `record_a-ZrTaO_Ta40Zr40O180_CONTCAR.vasp` | the lowest-energy generated structure of `sec:explore`, −9.57126 eV/atom, DFT-relaxed at fixed cell, ρ = 6.500 g cm⁻³ |
 | `generated_GeO2_3000atom.vasp` | the a-GeO₂ partial RDFs of `sec:rdf` |
 | `generated_TiGeO_1008atom.vasp` | the six Ti–Ge–O partial RDFs of `sec:rdf` |
 | `generated_interface_SiO2_TiGeO2_480atom.vasp` | the interface of `fig:interface` |
 | `generated_multilayer_4layer_36000atom.vasp` | the four-layer, three-oxide stack of `fig:interface` |
 | `generated_bilayer_138345atom.vasp` | the largest multilayer of `fig:interface` |
 | `generated_HfO2_27pct_SiO2_9999atom.vasp` | the mixed Hf–Si–O cell of `sec:versatility` |
+| `generated_GeO2_99999atom.vasp` | the largest a-GeO₂ cell of the size series |
+| `search_relaxed_202.extxyz` | the 202 DFT-relaxed cells of the search; `force_converged` marks the 90 that reached 0.05 eV/Å |
+| `meltquench_ZrTaO_relaxed_20.extxyz` | the 20 UMA melt-quench cells after DFT relaxation |
+| `doping_series_generated_110.extxyz`, `doping_series_relaxed_110.extxyz` | the (Ti,Ge)O₂ doping series before and after DFT relaxation |
 
 ## `energies/`
 
 - `ENERGY_REFERENCES.md` — the per-family relaxed-crystal energy and
   lowest-known amorphous energy that define the two references of
   `sec:assistedopt`. Excess energy is measured against these throughout.
-- `conditioning_calibration_scan6.csv` — 1,428 rows, the per-configuration DFT
-  energies behind the conditioning calibration of `sec:conditioning` and
-  `fig:geo2calib`: requested and achieved excess energy, density, checkpoint,
-  minimum interatomic distance and structural-validity flag for every cell.
+- `geo2_calibration_dft.csv` — 1,427 DFT single points behind `fig:geo2calib` and
+  `tab:checkpoints`: requested and achieved excess energy (above −6.35267 eV/atom),
+  repeat, minimum interatomic distance and validity. The manuscript counts seven
+  checkpoints (1,020 cells) plus the two sparse-corpus checkpoints `g6_lite` and
+  `g6_lite_840k`.
+- `calibration_mace_prescreen_scan6.csv` — the MACE pre-screen of the same cells; not
+  used in the manuscript.
 - `density_energy_map.txt` — 193,206 configurations as
   `density, energy/atom, atom count, per-element counts`; the (ρ, E) coverage
   map of `sec:versatility`.
+
+## `revision2/` — data of the second revision
+
+| folder | content |
+|---|---|
+| `random_start/` | validity of 1,600 random starting cells (`tab:S6`) |
+| `validity/` | the 49,600-cell validity scan (`tab:S3`), gzipped CSV |
+| `independent_loss/` | losses of 17 models on independent configurations (`tab:S7`); `membership.csv` gives the training set of each model |
+| `search/` | single-point energies of all screened cells and the relaxation table of the 202 relaxed ones |
+| `uma_screen/` | UMA and DFT single points of the 1,858 Zr–Ta–O cells; UMA relaxations of the 40 relaxed ones |
+| `melt_quench/` | energies of the melt-quench baseline |
+| `crystallinity/` | long-range order of crystals, references and all reported relaxed structures |
+| `pbe_plus_u/` | PBE and PBE+U energies and moments (Supplementary Note 5) |
+| `doping/` | requested and DFT energies per composition; relaxation of the 110 cells |
+| `elastic/` | UMA moduli of generated and melt-quench cells, DFT moduli of the doping series, and UMA against DFT for 365 cells |
+
+Energies are in eV (per atom unless a column says otherwise), lengths in Å, moduli in GPa.
 
 ## `training_loss/`
 
@@ -89,7 +137,7 @@ reference came from.
 
 The generation path of the DiT package: the network definition, the checkpoint
 loader, the sampler, the neighbour-list and structure builders, and the
-RDF/coordination analysis. 20 modules, no training code. This is what is needed
+RDF/coordination analysis. 21 modules, no training code. This is what is needed
 to load the deposited production checkpoint and to generate and analyse
 configurations with it.
 
@@ -99,6 +147,7 @@ dit2/model/        network definition (graphite backbone, convolutions,
 dit2/generation/   sampler (core), neighbour lists, structure construction,
                    RDF/CN analysis, interfaces, multi-GPU, config search, TLS
 dit2/compat.py     checkpoint-compatibility patches and the model loader
+dit2/legacy.py     loader for the early model (new in v1.2)
 dit2/constants.py  element tables and cutoffs
 dit2/config.py     configuration parsing
 dit2/utils/        physics helpers
@@ -144,9 +193,7 @@ calculation without the archive's internal layout.
 - **The training code.** The generation path is in `dit2/`; the training
   pipeline, the dataset and graph-building code, the distributed-training layer
   and the Streamlit interface are not deposited.
-- **The coordinates of the N = 300,000-atom a-GeO₂ cell.** Not retained after
-  the run; only the render survives. That run is quoted for generation cost and
-  system size, and the structural comparison is made at the deposited cell size.
+- **DFT input and output files**, including the licensed VASP pseudopotentials.
 - **The raw DFT electronic-structure output** the training set was derived from
   (92,721 `vasprun.xml` decks, well over 100 GB). Available from the
   corresponding author on reasonable request.

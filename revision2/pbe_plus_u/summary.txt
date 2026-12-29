@@ -1,0 +1,18 @@
+units done: 147 of 147
+NbO2 relaxed generated cells: n=20 Spearman 0.973; relative-energy spread (meV/atom) pbe 68.3 pbeu 74.5; MAD of relative energies 3.9 meV/atom; mean shift 815 meV/atom
+NbO2 all amorphous (relaxed + references + hot MD): n=29 Spearman 0.987; relative-energy spread (meV/atom) pbe 676.9 pbeu 684.7; MAD of relative energies 4.6 meV/atom; mean shift 814 meV/atom
+NbO2 amorphization energy (pbe): lowest amorphous - bct = 142 meV/atom
+NbO2 amorphization energy (pbeu): lowest amorphous - bct = 164 meV/atom
+NbO2 PBE+U total moments (muB/cell):  {'count': 30.0, 'mean': 10.41, 'std': 5.28, 'min': 0.0, '25%': 6.06, '50%': 11.65, '75%': 13.94, 'max': 22.0}
+Fe feo s00_06_FeO_01_FeO: n=7 Spearman -0.964; relative-energy spread (meV/atom) pbe_sp 6.2 pbeu 16.4; MAD of relative energies 10.3 meV/atom; mean shift 752 meV/atom
+Fe feo s00_06_FeO_02_Fe2O3: n=3 Spearman -0.500; relative-energy spread (meV/atom) pbe_sp 15.8 pbeu 14.1; MAD of relative energies 12.3 meV/atom; mean shift 741 meV/atom
+Fe feo s00_06_FeO_03_Fe3O4_01: n=6 Spearman -0.829; relative-energy spread (meV/atom) pbe_sp 25.8 pbeu 35.6; MAD of relative energies 32.6 meV/atom; mean shift 822 meV/atom
+Fe feo s00_06_FeO_03_Fe3O4_02: n=6 Spearman 0.086; relative-energy spread (meV/atom) pbe_sp 97.8 pbeu 56.2; MAD of relative energies 35.2 meV/atom; mean shift 844 meV/atom
+Fe fetigeo s00_14_FeTiGeO_01_Fe1Ti44Ge56O201: n=4 Spearman 1.000; relative-energy spread (meV/atom) pbe_sp 2.3 pbeu 2.3; MAD of relative energies 0.0 meV/atom; mean shift 4 meV/atom
+Fe fetigeo s00_14_FeTiGeO_01_Fe1Ti44Ge56O201_01: n=4 Spearman 1.000; relative-energy spread (meV/atom) pbe_sp 50.7 pbeu 51.2; MAD of relative energies 0.2 meV/atom; mean shift 5 meV/atom
+Fe fetigeo s00_14_FeTiGeO_02_Fe2Ti44Ge56O203: n=4 Spearman 1.000; relative-energy spread (meV/atom) pbe_sp 1.1 pbeu 0.5; MAD of relative energies 0.2 meV/atom; mean shift 13 meV/atom
+Fe fetigeo s00_14_FeTiGeO_02_Fe2Ti44Ge56O203_01: n=4 Spearman 1.000; relative-energy spread (meV/atom) pbe_sp 56.5 pbeu 57.4; MAD of relative energies 0.3 meV/atom; mean shift 13 meV/atom
+Fe fetigeo s00_14_FeTiGeO_03_Fe1Ti44Ge56O201: n=4 Spearman 1.000; relative-energy spread (meV/atom) pbe_sp 8.3 pbeu 7.9; MAD of relative energies 0.1 meV/atom; mean shift 5 meV/atom
+NbO2 PBE+U relax r11_NbO_sb17_r5k0x0: E_pbe(PBE-relaxed) -9.1270, E_pbeu sp -8.3150 -> relaxed -8.3319 (dE -16.8 meV/atom); RMSD 0.111 A, max 0.32 A; Nb CN 5.75 -> 5.81
+NbO2 PBE+U relax rg_NbO_gap_r1k1: E_pbe(PBE-relaxed) -9.0586, E_pbeu sp -8.2459 -> relaxed -8.2735 (dE -27.6 meV/atom); RMSD 0.198 A, max 0.62 A; Nb CN 5.15 -> 5.31
+NbO2 PBE+U relax rg_NbO_gap_r3k1: E_pbe(PBE-relaxed) -9.1156, E_pbeu sp -8.3043 -> relaxed -8.3176 (dE -13.2 meV/atom); RMSD 0.169 A, max 0.61 A; Nb CN 6.17 -> 6.22
