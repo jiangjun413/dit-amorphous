@@ -1,10 +1,10 @@
 # Data deposit — diffusion-generated amorphous oxides
 
-**Version 1.3** accompanies the second revision of the manuscript. It adds the test of
-generated cells relaxed with a machine-learning potential
-(`revision2/generated_plus_potential/`) to v1.2; nothing else changed. Version 1.2
-corrected three errors of v1.1 (see *Corrections to v1.1*) and added the data of the
-other new tests.
+**Version 1.4** accompanies the second revision of the manuscript. It makes the
+checkpoints of `dit2/` loadable without a GPU, adds four small tables (see below) and
+corrects this README; no earlier data file changed. Version 1.3 added the test of
+generated cells relaxed with a machine-learning potential, version 1.2 the data of the
+other new tests and the corrections to v1.1.
 
 This repository holds the **primary result artefacts** behind the manuscript:
 the trained model checkpoints, the generated configurations, the reference and
@@ -43,7 +43,7 @@ rather than by number, because numbering shifts between revisions.
 | `checkpoint_run_4040k_ema.pt` | final checkpoint of the single run followed in `tab:checkpoints` | 625,669 | `dit6` |
 | `later_checkpoint_g2_min1_full_ema.pt` | later checkpoint of the production run; not used for reported structures | 595,376 | `dit2/` |
 
-Frozen EMA weights; they load on CPU without CUDA. Parameter counts are
+Frozen EMA weights. Parameter counts are
 measured from the files, not declared: they differ because the species
 embedding scales with the number of chemical species in each run's corpus at
 otherwise identical architecture.
@@ -53,10 +53,13 @@ Each file is a **pickled model object**, not a bare `state_dict`, so
 generator that package is `dit2/`, deposited here, so it loads directly:
 
 ```python
-import sys, torch; sys.path.insert(0, ".")
-model = torch.load("checkpoints/production_generator_g2_min1_final_ema.pt",
-                   map_location="cpu", weights_only=False)
+import sys; sys.path.insert(0, ".")
+from dit2.compat import load_model_raw
+model = load_model_raw("checkpoints/production_generator_g2_min1_final_ema.pt")   # CPU or GPU machine
 ```
+
+A plain `torch.load` works only where CUDA is available, because the file contains
+compiled e3nn code. The early model loads with `dit2.legacy.load_legacy`.
 
 The three `dit6` files were written by a sibling package that is not deposited,
 and `torch.load` on them raises `ModuleNotFoundError: No module named 'dit6'`.
@@ -88,10 +91,10 @@ several cells with name and energies (eV/atom) in each header.
 - `ENERGY_REFERENCES.md` — the per-family relaxed-crystal energy and
   lowest-known amorphous energy that define the two references of
   `sec:assistedopt`. Excess energy is measured against these throughout.
-- `geo2_calibration_dft.csv` — 1,427 DFT single points behind `fig:geo2calib` and
+- `geo2_calibration_dft.csv` — 1,427 DFT single points (1,019 of them for the seven checkpoints of the manuscript) behind `fig:geo2calib` and
   `tab:checkpoints`: requested and achieved excess energy (above −6.35267 eV/atom),
   repeat, minimum interatomic distance and validity. The manuscript counts seven
-  checkpoints (1,020 cells) plus the two sparse-corpus checkpoints `g6_lite` and
+  checkpoints (1,020 cells, one without a DFT energy) plus the two sparse-corpus checkpoints `g6_lite` and
   `g6_lite_840k`.
 - `calibration_mace_prescreen_scan6.csv` — the MACE pre-screen of the same cells; not
   used in the manuscript.
@@ -104,16 +107,17 @@ several cells with name and energies (eV/atom) in each header.
 | folder | content |
 |---|---|
 | `random_start/` | validity of 1,600 random starting cells (`tab:S6`) |
-| `validity/` | the 49,600-cell validity scan (`tab:S3`), gzipped CSV |
+| `validity/` | the 49,600-cell validity scan (`tab:S3`), gzipped CSV; `checkpoints.csv` gives the number of each checkpoint in Supplementary Fig. S2 |
+| `energy_test_8_systems/` | the 118 cells of the eight-system energy test (`sec:conditioning`), made with an earlier checkpoint of the production run (not deposited); `failure` marks the 15 cells excluded from the fits |
 | `independent_loss/` | losses of 17 models on independent configurations (`tab:S7`); `membership.csv` gives the training set of each model |
-| `search/` | single-point energies of all screened cells and the relaxation table of the 202 relaxed ones |
+| `search/` | single-point energies of the 14,445 screened cells and the relaxation table of the 202 relaxed ones (111 come from the screen; the other 91, with names starting `rc_` or `rg_` after the round prefix, from earlier generation rounds) |
 | `uma_screen/` | UMA and DFT single points of the 1,858 Zr–Ta–O cells; UMA relaxations of the 40 relaxed ones |
 | `melt_quench/` | energies of the melt-quench baseline |
 | `generated_plus_potential/` | Ta40Zr40O180 relaxed with UMA (uma-s-1p1, `omat` task, FIRE, fixed cell, 0.02 eV/Å, no DFT relaxation): 40 generated cells drawn at random from the 586 at 6.45–6.55 g cm⁻³ with a requested excess energy up to 0.05 eV/atom; 16 random starting cells; and the UMA energies of the 20 melt-quench cells. Relaxation times depend on the GPU and exclude generation |
-| `crystallinity/` | long-range order of crystals, references and all reported relaxed structures |
+| `crystallinity/` | long-range order of crystals, references and all reported relaxed structures; `long_range_order_reference_minima.csv`: the five amorphous reference minima taken from training data |
 | `pbe_plus_u/` | PBE and PBE+U energies and moments (Supplementary Note 5) |
 | `doping/` | requested and DFT energies per composition; relaxation of the 110 cells |
-| `elastic/` | UMA moduli of generated and melt-quench cells, DFT moduli of the doping series, and UMA against DFT for 365 cells |
+| `elastic/` | UMA moduli of generated and melt-quench cells, DFT moduli of the doping series, and UMA against DFT for 365 cells. `dft_doping_series.csv` holds medians over all cells, `dft_doping_cells_32.csv` the single cells with the flag of the eight excluded from the medians in the text. In `uma_moduli_cells.csv` the manuscript excludes the 7 tensors with an asymmetry above 0.1; `flagged` is a stricter internal mark |
 
 Energies are in eV (per atom unless a column says otherwise), lengths in Å, moduli in GPa.
 
@@ -162,7 +166,7 @@ Dependencies and the versions this was verified with are in
 per-chemistry energy floor of the checkpoint's own training corpus, which is an
 input the caller supplies, not a property of the weights.
 
-Verified after assembling this subset, with only these 20 modules on
+Verified after assembling this subset, with only these modules on
 `sys.path`: it imports, it loads the production checkpoint (595,376
 parameters), and its analysis code run on `structures/generated_GeO2_3000atom.vasp`
 returns an O--O first peak at 2.851 Å, Ge--Ge at 3.181 Å, Ge--O at 1.751 Å (one

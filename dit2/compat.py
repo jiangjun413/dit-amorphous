@@ -1,3 +1,4 @@
+import contextlib
 import datetime
 import logging
 import os
@@ -260,8 +261,22 @@ def _compat_patch_dual_cutoff(model):
     return model
 
 
+@contextlib.contextmanager
+def cpu_torchscript():
+    """e3nn stores compiled TorchScript inside the pickle and reloads it without a
+    map_location, which fails on a machine without CUDA. Inside this context those
+    parts are loaded on the CPU."""
+    original = torch.jit.load
+    torch.jit.load = lambda f, map_location=None, **kw: original(f, map_location=map_location or "cpu", **kw)
+    try:
+        yield
+    finally:
+        torch.jit.load = original
+
+
 def load_model_raw(path):
-    m = torch.load(path, map_location="cpu", weights_only=False).cpu()
+    with cpu_torchscript():
+        m = torch.load(path, map_location="cpu", weights_only=False).cpu()
     for p in m.parameters(): p.data = p.data.cpu()
     for b in m.buffers(): b.data = b.data.cpu()
     # Auto-wrap graphite-style NequIP_EnergyEmbed in adapter so that
