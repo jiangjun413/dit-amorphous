@@ -1,7 +1,10 @@
 # Data deposit — diffusion-generated amorphous oxides
 
-**Version 1.2** accompanies the second revision of the manuscript. It corrects three
-errors of v1.1 (see *Corrections to v1.1*) and adds the data of the new tests.
+**Version 1.3** accompanies the second revision of the manuscript. It adds the test of
+generated cells relaxed with a machine-learning potential
+(`revision2/generated_plus_potential/`) to v1.2; nothing else changed. Version 1.2
+corrected three errors of v1.1 (see *Corrections to v1.1*) and added the data of the
+other new tests.
 
 This repository holds the **primary result artefacts** behind the manuscript:
 the trained model checkpoints, the generated configurations, the reference and
@@ -106,6 +109,7 @@ several cells with name and energies (eV/atom) in each header.
 | `search/` | single-point energies of all screened cells and the relaxation table of the 202 relaxed ones |
 | `uma_screen/` | UMA and DFT single points of the 1,858 Zr–Ta–O cells; UMA relaxations of the 40 relaxed ones |
 | `melt_quench/` | energies of the melt-quench baseline |
+| `generated_plus_potential/` | Ta40Zr40O180 relaxed with UMA (uma-s-1p1, `omat` task, FIRE, fixed cell, 0.02 eV/Å, no DFT relaxation): 40 generated cells drawn at random from the 586 at 6.45–6.55 g cm⁻³ with a requested excess energy up to 0.05 eV/atom; 16 random starting cells; and the UMA energies of the 20 melt-quench cells. Relaxation times depend on the GPU and exclude generation |
 | `crystallinity/` | long-range order of crystals, references and all reported relaxed structures |
 | `pbe_plus_u/` | PBE and PBE+U energies and moments (Supplementary Note 5) |
 | `doping/` | requested and DFT energies per composition; relaxation of the 110 cells |
