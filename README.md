@@ -1,8 +1,9 @@
 # Data deposit — diffusion-generated amorphous oxides
 
-**Version 1.4** accompanies the second revision of the manuscript. It makes the
-checkpoints of `dit2/` loadable without a GPU, adds four small tables (see below) and
-corrects this README; no earlier data file changed. Version 1.3 added the test of
+**Version 1.5** accompanies the second revision of the manuscript. It adds a licence for
+the data and the trained models (CC BY 4.0); nothing else changed. Version 1.4 made the
+checkpoints of `dit2/` loadable without a GPU, added four small tables (see below) and
+corrected this README; no earlier data file changed. Version 1.3 added the test of
 generated cells relaxed with a machine-learning potential, version 1.2 the data of the
 other new tests and the corrections to v1.1.
 
@@ -176,17 +177,24 @@ Not deposited: the training pipeline, the dataset and graph-building code, the
 distributed-training layer and the Streamlit user interface. Those are
 available from the corresponding author on reasonable request.
 
-## Licence
+## Licence and citation
 
-The code in `dit2/`, and `requirements-generation.txt`, are released under the
-**MIT licence** (see `LICENSE`).
+| part | licence |
+|---|---|
+| code: `dit2/`, `requirements-generation.txt` | **MIT** (`LICENSE`) |
+| data and trained models: `checkpoints/`, `structures/`, `energies/`, `training_loss/`, `verification/`, `revision2/` | **CC BY 4.0** (`LICENSE-DATA`) |
 
-The MIT licence does **not** extend to the deposited data artefacts: the model
-checkpoints, the generated configurations, the energy tables and maps, the
-training-loss curves and the verification output. No separate licence has been
-chosen for those yet, so no rights beyond ordinary academic use with citation
-should be assumed for them; ask the corresponding author if you need explicit
-terms.
+You may use, change and share the data and the models, also commercially, if you
+credit the authors, link to the licence and say what you changed.
+
+Please cite the manuscript when you use anything from this repository:
+
+> J. Jiang, I. Berry, J. N. Fry and H.-P. Cheng, *A generative model as a queryable
+> database of amorphous oxides and beyond*, submitted (2026).
+
+Some tables contain energies, structures or moduli computed with the UMA potential
+(`uma-s-1p1`, arXiv:2506.23971). The potential itself is not part of this repository
+and has its own licence.
 
 ## Provenance and integrity
 

@@ -3,12 +3,10 @@ MIT License
 Copyright (c) 2026 Jun Jiang, Ian Berry, James N. Fry, Hai-Ping Cheng
 
 SCOPE. This license covers the source code in this repository, that is the
-contents of the dit2/ directory and requirements-generation.txt. It does not
-cover the deposited data artefacts: the model checkpoints in checkpoints/, the
-generated configurations in structures/, the energy tables and maps in
-energies/, the training-loss curves in training_loss/, or the verification
-output in verification/. See README.md for the terms on which those are
-deposited.
+contents of the dit2/ directory and requirements-generation.txt. Everything
+else (model checkpoints, structures, energy tables, training-loss curves,
+verification output and the data in revision2/) is released under the Creative
+Commons Attribution 4.0 International license, see LICENSE-DATA.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
